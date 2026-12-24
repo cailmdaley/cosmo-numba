@@ -81,3 +81,17 @@ def test_fftlog_plaw(mu, alpha):
     fr_arr_pred = fr(r_arr, alpha, mu, dim)
 
     assert_allclose(fr_arr, fr_arr_pred, rtol=1e-10, atol=1e-10)
+
+
+@pytest.mark.parametrize("q", [-1.0, -1.3])
+def test_fftlog_gaussian(q):
+    """A Gaussian transforms to a Gaussian, at the r the transform returns.
+
+    A power law cannot test the output grid: rescaling r leaves it a power law.
+    """
+    nk = 1000
+    k = np.logspace(-4, 4, nk)
+    r, xi = fht(nk, k, np.exp(-(k**2) / 2), 2, 0, q, 1, 1)
+
+    m = (r > 1e-2) & (r < 3)
+    assert_allclose(xi[m], np.exp(-(r[m] ** 2) / 2) / (2 * np.pi), rtol=1e-6)

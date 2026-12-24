@@ -235,11 +235,8 @@ def fht(N, k, pk, dim, mu, q_, kcrc, noring):
     compute_u_coeff(N, mu, q, L, kcrc, u)
 
     prefac_pk = np.power(k, dim / 2.0 - q)
-    k0r0 = kcrc * np.exp(-L)
-    r = np.zeros(N)
-    r[0] = k0r0 / k[0]
-    for n in range(1, N):
-        r[n] = r[0] * np.exp(n * L / N)
+    # Reversing b below puts the transform at r[n] = kcrc / k[N - 1 - n].
+    r = kcrc / k[::-1]
 
     one_over_2pi_dhalf = pow(2 * np.pi, -dim / 2)
     prefac_xi = one_over_2pi_dhalf * np.power(r, -dim / 2 - q)
