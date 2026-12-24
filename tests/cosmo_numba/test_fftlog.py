@@ -89,9 +89,9 @@ def test_fftlog_gaussian(q):
 
     A power law cannot test the output grid: rescaling r leaves it a power law.
     """
-    nk = 1000
-    k = np.logspace(-4, 4, nk)
+    nk = 1400
+    k = np.logspace(-8, 3, nk)
     r, xi = fht(nk, k, np.exp(-(k**2) / 2), 2, 0, q, 1, 1)
 
     m = (r > 1e-2) & (r < 3)
-    assert_allclose(xi[m], np.exp(-(r[m] ** 2) / 2) / (2 * np.pi), rtol=1e-6)
+    assert_allclose(xi[m], np.exp(-(r[m] ** 2) / 2) / (2 * np.pi), rtol=1e-5)

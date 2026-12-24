@@ -9,7 +9,7 @@ from numpy.testing import assert_allclose
 import pytest
 
 from scipy.special._testutils import FuncData
-from scipy.special import gamma
+from scipy.special import gamma, loggamma
 
 from cosmo_numba.math.utils import lngamma, numbadiff, extend_log_grid, pad_1D
 
@@ -38,6 +38,17 @@ def test_lngamma():
         atol=1e-12,
         vectorized=False,
     ).check()
+
+
+@pytest.mark.parametrize("x", [-1.3, 0.05, 0.35, 0.65, 1.4])
+def test_lngamma_large_imaginary(x):
+    """FFTLog evaluates lngamma far up the imaginary axis."""
+    y = np.geomspace(1e-2, 1e5, 200)
+    got = np.array([lngamma(x + 1j * yy) for yy in y])
+    want = loggamma(x + 1j * y)
+    np.testing.assert_allclose(got.real, want.real, atol=1e-9, rtol=1e-13)
+    phase = np.exp(1j * (got.imag - want.imag))
+    np.testing.assert_allclose(phase, 1.0, atol=1e-8)
 
 
 @pytest.mark.parametrize(

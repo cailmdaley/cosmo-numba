@@ -10,6 +10,7 @@ import mpmath as mp
 from scipy.integrate import simpson
 
 from numpy.testing import assert_allclose
+from scipy.special import j0
 import pytest
 
 from cosmo_numba.B_modes.cosebis import COSEBIS
@@ -214,6 +215,28 @@ def test_cosebis_wn_log():
 
     assert wn_log.shape[0] == N_mode
     assert wn_log.shape[1] == len(ell)
+
+
+@pytest.mark.parametrize("tmin, tmax", [(1.0, 250.0), (12.0, 83.0)])
+def test_cosebis_wn_log_against_direct_integral(tmin, tmax):
+    """
+    Test Wn_log against Gauss-Legendre quadrature of Eq. 6 of Schneider et al.
+    2010, on panels no longer than two radians of J0.
+    """
+    cosebis = COSEBIS(theta_min=tmin, theta_max=tmax, N_max=12)
+    ell = np.geomspace(2, 3e4, 60)
+    lo, hi = np.radians(np.array([tmin, tmax]) / 60)
+    x, w = np.polynomial.legendre.leggauss(20)
+    edges = np.linspace(lo, hi, int(ell[-1] * (hi - lo) / 2) + 200)
+    half = np.diff(edges) / 2
+    theta = (half[:, None] * x + (edges[:-1] + half)[:, None]).ravel()
+    weight = (half[:, None] * w).ravel() * theta
+    Tp = cosebis.get_Tp_log(np.degrees(theta) * 60)
+    direct = (Tp * weight) @ j0(theta[:, None] * ell)
+
+    Wn = cosebis.get_Wn_log(ell)
+    peak = np.abs(direct).max(axis=1, keepdims=True)
+    assert_allclose(Wn / peak, direct / peak, atol=5e-6, rtol=0)
 
 
 def test_cosebis_from_xipm_and_Cell():

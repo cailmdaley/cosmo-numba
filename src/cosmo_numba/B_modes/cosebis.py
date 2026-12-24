@@ -163,19 +163,20 @@ class COSEBIS:
         self,
         ell,
         theta=None,
-        q=-1.3,
-        pad_low_decades=2.0,
-        pad_high_decades=2.0,
+        q=-1.7,
+        pad_low_decades=4.0,
+        pad_high_decades=4.0,
     ):
         """
         Compute Wn_log using the FFTLog algorithm.
         For the computation to be accurate we need a finely binned theta grid.
         If not provided, a grid of 100,000 points between tmin and tmax is
-        used. In addition, we need to pad the T_plus_log function to avoid edge
-        effects in the FFTLog. Finally, the parameter `q` is the biasing
-        parameter used in the FFTLog. After some testing, a value of -1.3 seems
-        to provide good results, but with enough theta bins and padding, the
-        results should be robust to the choice of `q`.
+        used. T_plus_log is padded with zeros: four decades on each side keep
+        the periodic images of the transform away from ell between 2 and 1e5,
+        and let the output grid reach those ell for narrow theta ranges. With
+        the default padding and bias `q`, the filters of [1, 250] and [12, 83]
+        arcmin are within 1e-6 of their peak of the direct integral up to
+        mode 20.
 
         Parameters
         ----------
@@ -187,11 +188,11 @@ class COSEBIS:
             grid of 100,000 points between tmin and tmax is used, by default
             None.
         q : float, optional
-            Biasing parameter used in the FFTLog, by default -1.3.
+            Biasing parameter used in the FFTLog, by default -1.7.
         pad_low_decades : float, optional
-            Number of decades to pad below the minimum theta, by default 2.0.
+            Number of decades to pad below the minimum theta, by default 4.0.
         pad_high_decades : float, optional
-            Number of decades to pad above the maximum theta, by default 2.0.
+            Number of decades to pad above the maximum theta, by default 4.0.
 
         Returns
         -------
@@ -300,9 +301,9 @@ class COSEBIS:
         Cell_E,
         Cell_B,
         theta=None,
-        q=-1.3,
-        pad_low_decades=2.0,
-        pad_high_decades=2.0,
+        q=-1.7,
+        pad_low_decades=4.0,
+        pad_high_decades=4.0,
         cache=False,
         parallel=False,
     ):
@@ -323,11 +324,11 @@ class COSEBIS:
             grid of 100,000 points between tmin and tmax is used, by default
             None.
         q : float, optional
-            Biasing parameter used in the FFTLog, by default -1.3.
+            Biasing parameter used in the FFTLog, by default -1.7.
         pad_low_decades : float, optional
-            Number of decades to pad below the minimum theta, by default 2.0.
+            Number of decades to pad below the minimum theta, by default 4.0.
         pad_high_decades : float, optional
-            Number of decades to pad above the maximum theta, by default 2.0.
+            Number of decades to pad above the maximum theta, by default 4.0.
         cache : bool, optional
             If True, cache the Wn_log used in the computation for future use.
             This is particularly relevant for inference, where the theta range

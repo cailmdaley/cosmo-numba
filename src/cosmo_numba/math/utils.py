@@ -18,14 +18,14 @@ if (
 def lngamma(z):
     """
     Implementation of the logarithm of the gamma function from Numerical
-    Recipes 6.1 with correction for Re(z) < 0..
+    Recipes 6.1, extended to Re(z) < 0.5 by the recurrence.
 
     From: https://stackoverflow.com/questions/55048299/why-is-this-log-gamma-numba-function-slower-than-scipy-for-large-arrays-but-fas
     """
 
-    # reflection for left half-plane
+    # The reflection formula would overflow in sin(pi z) for |Im(z)| > 226.
     if z.real < 0.5:
-        return np.log(np.pi) - np.log(np.sin(np.pi * z)) - lngamma(1.0 - z)
+        return lngamma(z + 1.0) - np.log(z)
 
     coefs = np.array(
         [
